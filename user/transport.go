@@ -36,16 +36,16 @@ func (c *clientHttp) Get(id string) (*domain.User, error) {
 		return nil, resp.Err
 	}
 
+	if err := resp.FillUp(&response); err != nil {
+		return nil, fmt.Errorf("%s", resp)
+	}
+
 	if resp.StatusCode == 404 {
-		return nil, ErrorNotFound{resp.String()}
+		return nil, ErrorNotFound{response.Message}
 	}
 
 	if resp.StatusCode > 299 {
-		return nil, fmt.Errorf("%s", resp)
-	}
-
-	if err := resp.FillUp(&response); err != nil {
-		return nil, fmt.Errorf("%s", resp)
+		return nil, fmt.Errorf("%s", response.Message)
 	}
 
 	return response.Data.(*domain.User), nil
